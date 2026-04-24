@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Poll</title>
+</head>
+<body>
+
+<h2 id="title">Loading...</h2>
+<div id="questions"></div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const pollId = urlParams.get("id");
+
+    fetch(`https://firestore.googleapis.com/v1/projects/caquickpoll/databases/(default)/documents/Polls/${pollId}`)
+    .then(res => res.json())
+    .then(data => {
+
+      const fields = data.fields;
+
+      document.getElementById("title").innerText =
+        fields.pollName.stringValue;
+
+      const questions = fields.questions.arrayValue.values;
+
+      const container = document.getElementById("questions");
+
+      questions.forEach((q, index) => {
+
+        const qText = q.mapValue.fields.question.stringValue;
+
+        const qDiv = document.createElement("div");
+        qDiv.innerHTML = `<h3>${index+1}. ${qText}</h3>`;
+
+        const options = q.mapValue.fields.options.arrayValue.values;
+
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.innerText = opt.stringValue;
+          btn.style.display = "block";
+          btn.style.margin = "5px 0";
+          qDiv.appendChild(btn);
+        });
+
+        container.appendChild(qDiv);
+      });
+
+    })
+    .catch(err => {
+      document.body.innerHTML = "Failed to load poll ❌";
+    });
+</script>
+
+</body>
+</html>
